@@ -1,0 +1,18 @@
+# Python / venv
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Erzeugte Daten und Modelle (macht die Pipeline selbst)
+data/*.csv
+artifacts/
+*.joblib
+
+# Mac / Editor
+.DS_Store
+.vscode/
+.idea/
+
+# Secrets
+.env
