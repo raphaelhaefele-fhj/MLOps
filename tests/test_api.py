@@ -23,7 +23,7 @@ def test_predict(client):
     r = client.post("/predict", json={"x1": 2.0, "x2": 1.5})
     assert r.status_code == 200
     body = r.json()
-    assert body["prediction"] == 0  # x1 + x2 > 0 -> class 1
+    assert body["prediction"] == 1  # x1 + x2 > 0 -> class 1
     assert 0.5 < body["probability"] <= 1.0
 
     r = client.post("/predict", json={"x1": -2.0, "x2": -1.5})
