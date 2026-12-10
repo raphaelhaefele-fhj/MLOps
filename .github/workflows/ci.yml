@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-test-package:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate training and test data
+        run: python data/generate_data.py
+
+      - name: Train model
+        run: |
+          python -m app.train \
+            --train data/train_A.csv \
+            --model artifacts/model.joblib \
+            --metrics artifacts/train_metrics.json \
+            --version ${{ github.sha }}
+
+      - name: Evaluate model
+        run: |
+          python -m app.predict \
+            --model artifacts/model.joblib \
+            --data data/test_A.csv \
+            --metrics artifacts/eval_metrics.json
+
+      - name: Run tests
+        run: pytest -v
+
+      - name: Package application and model
+        run: |
+          mkdir -p package/data
+          cp -r app artifacts requirements.txt README.md package/
+          cp data/generate_data.py package/data/
+          rm -rf package/app/__pycache__
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ml-app-${{ github.sha }}
+          path: package/
